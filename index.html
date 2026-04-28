@@ -1149,8 +1149,6 @@
         // ===== THEME TOGGLE =====
         let isDark = false;
         const themeBtn = document.getElementById('themeToggle');
-        // Light mode by default — set scene background
-        scene.background = new THREE.Color(0xf5f3ee);
         themeBtn.addEventListener('click', () => {
             isDark = !isDark;
             document.body.classList.toggle('dark', isDark);
@@ -1186,6 +1184,7 @@
         // ===== THREE.JS SCENE =====
         const canvas = document.getElementById('three-canvas');
         const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf5f3ee);
         const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 1000);
         const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
