@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apollo Cologny - Villa d'Exception</title>
+    <meta name="description" content="Villa Apollo, Cologny. Une villa contemporaine d'exception surplombant le lac Leman. 625 m2, 4 niveaux, piscine, spa. Permis en force.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #000000;
+            --text: #ffffff;
+            --gold: #C8A750;
+            --gold-dim: rgba(200, 167, 80, 0.3);
+            --gray: #999999;
+            --dark: #0a0a0a;
+            --heading: 'Playfair Display', Georgia, serif;
+            --body: 'Plus Jakarta Sans', system-ui, sans-serif;
+        }
+
+        html { background: var(--bg); }
+
+        body {
+            font-family: var(--body);
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ===== LOADER ===== */
+        .loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        .loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loader-text {
+            font-family: var(--heading);
+            font-size: clamp(18px, 3vw, 28px);
+            letter-spacing: 0.3em;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+        .loader-bar {
+            width: 200px;
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+            margin-top: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .loader-bar::after {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 0;
+            background: var(--gold);
+            animation: load 2s ease-in-out forwards;
+        }
+        @keyframes load { to { width: 100%; } }
+
+        /* ===== GRAIN ===== */
+        .grain {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            pointer-events: none;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 128px 128px;
+        }
+
+        /* ===== CUSTOM CURSOR ===== */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 1.5px solid var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, border-color 0.3s, background 0.3s;
+            mix-blend-mode: difference;
+        }
+        .cursor.hover {
+            width: 50px;
+            height: 50px;
+            background: rgba(200, 167, 80, 0.15);
+        }
+        @media (max-width: 768px) { .cursor { display: none; } }
+
+        /* ===== NAV ===== */
+        .nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 24px 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.4s, padding 0.4s;
+        }
+        .nav.scrolled {
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 16px 48px;
+        }
+        .nav-logo {
+            font-family: var(--heading);
+            font-size: 14px;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--gold);
+            text-decoration: none;
+        }
+        .nav-links { display: flex; gap: 32px; align-items: center; }
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--gold); }
+        .nav-cta {
+            padding: 10px 24px;
+            border: 1px solid var(--gold);
+            color: var(--gold) !important;
+            font-size: 11px !important;
+            letter-spacing: 0.15em !important;
+            transition: background 0.3s, color 0.3s !important;
+        }
+        .nav-cta:hover { background: var(--gold); color: #000 !important; }
+
+        @media (max-width: 768px) {
+            .nav { padding: 16px 20px; }
+            .nav-links { display: none; }
+        }
+
+        /* ===== THREE CANVAS ===== */
+        #three-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+            z-index: 2;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            pointer-events: none;
+        }
+        .hero-badge {
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 24px;
+            opacity: 0;
+        }
+        .hero-title {
+            font-family: var(--heading);
+            font-size: clamp(60px, 15vw, 200px);
+            font-weight: 400;
+            line-height: 0.9;
+            letter-spacing: -0.02em;
+            opacity: 0;
+        }
+        .hero-title em {
+            font-style: italic;
+            color: var(--gold);
+        }
+        .hero-subtitle {
+            font-family: var(--heading);
+            font-size: clamp(16px, 2.5vw, 32px);
+            font-weight: 400;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-top: 16px;
+            opacity: 0;
+        }
+        .hero-scroll {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+        }
+        .hero-scroll-text {
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--gray);
+        }
+        .hero-scroll-line {
+            width: 1px;
+            height: 48px;
+            background: linear-gradient(to bottom, var(--gold), transparent);
+            animation: scrollPulse 2s ease-in-out infinite;
+        }
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 1; transform: scaleY(1); }
+            50% { opacity: 0.4; transform: scaleY(0.6); }
+        }
+
+        /* ===== 3D SHOWCASE (pinned) ===== */
+        .showcase {
+            position: relative;
+            z-index: 2;
+            height: 400vh;
+        }
+        .showcase-content {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .showcase-text {
+            position: absolute;
+            max-width: 440px;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        .showcase-text.left { left: 8vw; }
+        .showcase-text.right { right: 8vw; }
+        .showcase-text .label {
+            font-size: 10px;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 12px;
+        }
+        .showcase-text h3 {
+            font-family: var(--heading);
+            font-size: clamp(24px, 3vw, 40px);
+            font-weight: 400;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+        .showcase-text p {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--gray);
+        }
+        .showcase-text .showcase-cta {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 12px 28px;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            text-decoration: none;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            font-weight: 600;
+            transition: background 0.3s, color 0.3s;
+            pointer-events: auto;
+        }
+        .showcase-cta:hover { background: var(--gold); color: #000; }
+
+        /* Annotation lines */
+        .annotation {
+            position: absolute;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .annotation svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+        .annotation line {
+            stroke: var(--gold);
+            stroke-width: 1;
+            opacity: 0.5;
+        }
+        .annotation circle {
+            fill: none;
+            stroke: var(--gold);
+            stroke-width: 1;
+            opacity: 0.7;
+        }
+        .annotation .anno-dot {
+            fill: var(--gold);
+            opacity: 0.9;
+        }
+        .anno-1 { top: 50%; left: 38%; width: 14vw; height: 1px; }
+        .anno-2 { top: 38%; right: 38%; width: 12vw; height: 1px; }
+        .anno-3 { top: 62%; left: 38%; width: 16vw; height: 1px; }
+
+        @media (max-width: 768px) {
+            .showcase-text { max-width: 80vw; }
+            .showcase-text.left, .showcase-text.right { left: 10vw; right: auto; }
+            .annotation { display: none; }
+        }
+
+        /* ===== VISION ===== */
+        .vision {
+            position: relative;
+            z-index: 3;
+            background: var(--bg);
+            padding: 200px 0;
+            text-align: center;
+        }
+        .vision-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 48px;
+        }
+        .vision-label {
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 40px;
+            opacity: 0;
+        }
+        .vision-title {
+            font-family: var(--heading);
+            font-size: clamp(36px, 6vw, 80px);
+            font-weight: 400;
+            line-height: 1.15;
+            margin-bottom: 48px;
+        }
+        .vision-title em { font-style: italic; color: var(--gold); }
+        .vision-text {
+            font-size: clamp(16px, 1.8vw, 20px);
+            line-height: 1.8;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* ===== PARALLAX IMAGE DIVIDER ===== */
+        .parallax-divider {
+            position: relative;
+            z-index: 3;
+            height: 80vh;
+            overflow: hidden;
+        }
+        .parallax-divider img {
+            width: 100%;
+            height: 130%;
+            object-fit: cover;
+            position: absolute;
+            top: -15%;
+        }
+        .parallax-divider .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.6));
+        }
+        .parallax-divider .caption {
+            position: absolute;
+            bottom: 60px;
+            left: 48px;
+            z-index: 2;
+        }
+        .parallax-divider .caption h3 {
+            font-family: var(--heading);
+            font-size: clamp(24px, 4vw, 48px);
+            font-weight: 400;
+            font-style: italic;
+        }
+        .parallax-divider .caption p {
+            color: var(--gray);
+            font-size: 14px;
+            letter-spacing: 0.1em;
+            margin-top: 8px;
+        }
+
+        /* ===== NUMBERS ===== */
+        .numbers {
+            position: relative;
+            z-index: 3;
+            background: var(--bg);
+            padding: 160px 0;
+        }
+        .numbers-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 48px;
+        }
+        .numbers-label {
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 80px;
+        }
+        .numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 48px;
+        }
+        .number-item {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .number-value {
+            font-family: var(--heading);
+            font-size: clamp(40px, 5vw, 72px);
+            font-weight: 400;
+            color: var(--gold);
+            line-height: 1;
+        }
+        .number-unit {
+            font-family: var(--heading);
+            font-size: clamp(16px, 2vw, 24px);
+            color: var(--gold);
+            opacity: 0.6;
+        }
+        .number-label {
+            font-size: 12px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-top: 12px;
+        }
+        @media (max-width: 768px) {
+            .numbers-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+        }
+
+        /* ===== FEATURES — STACKING CARDS ===== */
+        .features {
+            position: relative;
+            z-index: 3;
+            background: var(--bg);
+            padding: 5vh 0 50vh;
+        }
+        .features-header {
+            text-align: center;
+            margin-bottom: 80px;
+            padding: 0 48px;
+        }
+        .features-header .label {
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 24px;
+        }
+        .features-header h2 {
+            font-family: var(--heading);
+            font-size: clamp(32px, 4vw, 56px);
+            font-weight: 400;
+        }
+        .features-header h2 em { font-style: italic; color: var(--gold); }
+
+        .stack-card {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transform-origin: top center;
+            will-change: transform;
+        }
+        .stack-card-img {
+            position: absolute;
+            inset: 0;
+        }
+        .stack-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .stack-card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1) 100%);
+        }
+        .stack-card-content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+            padding: 0 64px;
+            align-self: center;
+            margin-right: auto;
+        }
+        .stack-card-num {
+            font-family: var(--heading);
+            font-size: clamp(60px, 8vw, 100px);
+            font-weight: 400;
+            color: var(--gold);
+            opacity: 0.2;
+            line-height: 1;
+            margin-bottom: 16px;
+        }
+        .stack-card-content h3 {
+            font-family: var(--heading);
+            font-size: clamp(28px, 3.5vw, 48px);
+            font-weight: 400;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+        .stack-card-content h3 em { font-style: italic; color: var(--gold); }
+        .stack-card-content p {
+            font-size: clamp(15px, 1.5vw, 18px);
+            line-height: 1.8;
+            color: rgba(255,255,255,0.75);
+            max-width: 480px;
+        }
+        @media (max-width: 768px) {
+            .stack-card-content { padding: 0 32px; }
+            .stack-card-overlay { background: rgba(0,0,0,0.6); }
+        }
+
+        /* ===== GALLERY ===== */
+        .gallery {
+            position: relative;
+            z-index: 3;
+            background: var(--bg);
+            padding: 160px 0 0;
+            overflow: hidden;
+        }
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 80px;
+            padding: 0 48px;
+        }
+        .gallery-header .label {
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 24px;
+        }
+        .gallery-header h2 {
+            font-family: var(--heading);
+            font-size: clamp(32px, 4vw, 56px);
+            font-weight: 400;
+        }
+        .gallery-header h2 em { font-style: italic; color: var(--gold); }
+        .gallery-track {
+            display: flex;
+            gap: 24px;
+            padding: 0 48px 160px;
+            width: max-content;
+        }
+        .gallery-item {
+            width: 50vw;
+            min-width: 400px;
+            max-width: 700px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .gallery-item:hover img { transform: scale(1.05); }
+        .gallery-item .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 24px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+        }
+        .gallery-item .gallery-caption span {
+            font-size: 13px;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.8);
+        }
+        @media (max-width: 768px) {
+            .gallery-item { min-width: 80vw; }
+            .gallery-item img { height: 280px; }
+        }
+
+        /* ===== SITUATION ===== */
+        .situation {
+            position: relative;
+            z-index: 3;
+            background: var(--bg);
+            padding: 160px 0;
+        }
+        .situation-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 48px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        .situation-text .label {
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 24px;
+        }
+        .situation-text h2 {
+            font-family: var(--heading);
+            font-size: clamp(28px, 3.5vw, 48px);
+            font-weight: 400;
+            line-height: 1.2;
+            margin-bottom: 32px;
+        }
+        .situation-text h2 em { font-style: italic; color: var(--gold); }
+        .situation-text p {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--gray);
+            margin-bottom: 16px;
+        }
+        .situation-image {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .situation-image img {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+        }
+        @media (max-width: 768px) {
+            .situation-inner { grid-template-columns: 1fr; gap: 48px; }
+            .situation-image img { height: 300px; }
+        }
+
+        /* ===== CTA ===== */
+        .cta-section {
+            position: relative;
+            z-index: 3;
+            background: var(--dark);
+            padding: 160px 48px;
+            text-align: center;
+        }
+        .cta-section .label {
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 32px;
+        }
+        .cta-section h2 {
+            font-family: var(--heading);
+            font-size: clamp(32px, 5vw, 64px);
+            font-weight: 400;
+            line-height: 1.15;
+            margin-bottom: 24px;
+        }
+        .cta-section h2 em { font-style: italic; color: var(--gold); }
+        .cta-section .sub {
+            font-size: 16px;
+            color: var(--gray);
+            margin-bottom: 48px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .cta-btn {
+            display: inline-block;
+            padding: 18px 48px;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            text-decoration: none;
+            font-size: 12px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 600;
+            transition: background 0.4s, color 0.4s, transform 0.4s;
+        }
+        .cta-btn:hover {
+            background: var(--gold);
+            color: #000;
+            transform: translateY(-2px);
+        }
+        .cta-contact {
+            margin-top: 48px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+        .cta-contact a {
+            color: var(--gold);
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+        .cta-contact a:hover { opacity: 0.7; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            position: relative;
+            z-index: 3;
+            background: var(--bg);
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding: 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        footer .brand {
+            font-family: var(--heading);
+            font-size: 12px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+        footer .legal {
+            font-size: 12px;
+            color: rgba(255,255,255,0.3);
+        }
+        @media (max-width: 768px) {
+            footer { flex-direction: column; gap: 16px; text-align: center; }
+        }
+
+        /* ===== UTILITIES ===== */
+        .reveal { opacity: 0; transform: translateY(30px); }
+
+        /* ===== REDUCED MOTION ===== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+            .hero-scroll-line { animation: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADER -->
+    <div class="loader" id="loader">
+        <div class="loader-text">Apollo</div>
+        <div class="loader-bar"></div>
+    </div>
+
+    <!-- GRAIN -->
+    <div class="grain"></div>
+
+    <!-- CURSOR -->
+    <div class="cursor" id="cursor"></div>
+
+    <!-- THREE.JS CANVAS -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- NAV -->
+    <nav class="nav" id="nav">
+        <a href="#" class="nav-logo">Apollo Cologny</a>
+        <div class="nav-links">
+            <a href="#vision">Projet</a>
+            <a href="#situation">Situation</a>
+            <a href="#features">Prestations</a>
+            <a href="#gallery">Galerie</a>
+            <a href="#contact" class="nav-cta">Contact</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+        <div class="hero-badge" id="heroBadge">Permis en force - Cologny, Geneve</div>
+        <h1 class="hero-title" id="heroTitle">Apollo</h1>
+        <p class="hero-subtitle" id="heroSubtitle">Cologny</p>
+        <div class="hero-scroll" id="heroScroll">
+            <span class="hero-scroll-text">Decouvrir</span>
+            <div class="hero-scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- 3D SHOWCASE -->
+    <section class="showcase" id="showcase">
+        <div class="showcase-content">
+            <div class="showcase-text left" id="showText1">
+                <div class="label">Architecture</div>
+                <h3>Une typologie paradigmatique</h3>
+                <p>L'architecture de la villa Apollo n'est pas limitee dans son evolution et reste constamment ouverte a la recherche. Le champ d'experimentation englobe l'utilisation des materiaux et celle de l'espace lui-meme.</p>
+                <a href="https://www.apollo-cologny.ch/fr/_files/ugd/9902bb_23d18c391bee47dabb6b194a121ac5d3.pdf" class="showcase-cta" target="_blank" rel="noopener">Telecharger la brochure</a>
+            </div>
+            <!-- Annotation line 1: text -> roof structure -->
+            <div class="annotation anno-1" id="anno1">
+                <svg viewBox="0 0 200 60" preserveAspectRatio="none">
+                    <line x1="0" y1="30" x2="170" y2="10" id="annoLine1"/>
+                    <circle cx="170" cy="10" r="12" id="annoCircle1"/>
+                    <circle cx="170" cy="10" r="2.5" class="anno-dot"/>
+                </svg>
+            </div>
+
+            <div class="showcase-text right" id="showText2">
+                <div class="label">Panorama</div>
+                <h3>Vue imprenable sur le lac Leman</h3>
+                <p>Perchee sur une colline surplombant le lac, la villa exploite au maximum la lumiere naturelle en l'amenant au coeur de la structure par les moyens les plus insolites et innovants.</p>
+                <a href="https://www.apollo-cologny.ch/fr/contact" class="showcase-cta" target="_blank" rel="noopener">Contacter le constructeur</a>
+            </div>
+            <!-- Annotation line 2: text -> glass facade -->
+            <div class="annotation anno-2" id="anno2">
+                <svg viewBox="0 0 200 60" preserveAspectRatio="none">
+                    <line x1="200" y1="30" x2="30" y2="15" id="annoLine2"/>
+                    <circle cx="30" cy="15" r="12" id="annoCircle2"/>
+                    <circle cx="30" cy="15" r="2.5" class="anno-dot"/>
+                </svg>
+            </div>
+
+            <div class="showcase-text left" id="showText3">
+                <div class="label">Innovation</div>
+                <h3>625 m&sup2; d'excellence</h3>
+                <p>Quatre niveaux relies par un ascenseur vitre, des doubles hauteurs spectaculaires, et une facade en beton apparent au pigment blanc neige qui resistera a l'epreuve du temps.</p>
+                <a href="https://www.apollo-cologny.ch/fr/_files/ugd/9902bb_23d18c391bee47dabb6b194a121ac5d3.pdf" class="showcase-cta" target="_blank" rel="noopener">Telecharger la brochure</a>
+            </div>
+            <!-- Annotation line 3: text -> pool/lower level -->
+            <div class="annotation anno-3" id="anno3">
+                <svg viewBox="0 0 200 60" preserveAspectRatio="none">
+                    <line x1="0" y1="10" x2="170" y2="40" id="annoLine3"/>
+                    <circle cx="170" cy="40" r="12" id="annoCircle3"/>
+                    <circle cx="170" cy="40" r="2.5" class="anno-dot"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- VISION -->
+    <section class="vision" id="vision">
+        <div class="vision-inner">
+            <div class="vision-label reveal">La vision</div>
+            <h2 class="vision-title reveal">Un Cadre de Vie <em>Unique</em></h2>
+            <p class="vision-text reveal">La villa Apollo associe des espaces de vie traditionnels et un amenagement de type loft adapte a la vie de famille moderne. L'interieur est agence sur quatre niveaux, relies entre eux par un ascenseur vitre. Une facade de verre continue de 3,5 m de hauteur permet d'admirer le paysage depuis tous les espaces principaux.</p>
+            <a href="https://www.apollo-cologny.ch/fr/contact" class="cta-btn reveal" target="_blank" rel="noopener" style="margin-top:48px;">Demander une visite</a>
+        </div>
+    </section>
+
+    <!-- PARALLAX DIVIDER -->
+    <div class="parallax-divider" id="parallaxDiv">
+        <img src="https://static.wixstatic.com/media/9902bb_e472ef3999ec462a921ad8ea244c5a39~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,usm_0.33_1.00_0.00,enc_avif,quality_auto/220901_Apollo_VPN%200_POV_03.jpg" alt="Villa Apollo - Vue exterieure" id="parallaxImg" loading="lazy">
+        <div class="overlay"></div>
+        <div class="caption">
+            <h3>Villa Apollo</h3>
+            <p>Cologny, Geneve</p>
+        </div>
+    </div>
+
+    <!-- NUMBERS -->
+    <section class="numbers" id="numbers">
+        <div class="numbers-inner">
+            <div class="numbers-label reveal">En chiffres</div>
+            <div class="numbers-grid">
+                <div class="number-item reveal">
+                    <div class="number-value"><span class="counter" data-target="625">0</span> <span class="number-unit">m&sup2;</span></div>
+                    <div class="number-label">Espace de vie</div>
+                </div>
+                <div class="number-item reveal">
+                    <div class="number-value"><span class="counter" data-target="1202">0</span> <span class="number-unit">m&sup2;</span></div>
+                    <div class="number-label">Parcelle</div>
+                </div>
+                <div class="number-item reveal">
+                    <div class="number-value"><span class="counter" data-target="4">0</span></div>
+                    <div class="number-label">Niveaux</div>
+                </div>
+                <div class="number-item reveal">
+                    <div class="number-value"><span class="counter" data-target="12">0</span></div>
+                    <div class="number-label">Pieces</div>
+                </div>
+                <div class="number-item reveal">
+                    <div class="number-value"><span class="counter" data-target="7">0</span></div>
+                    <div class="number-label">Parkings</div>
+                </div>
+                <div class="number-item reveal">
+                    <div class="number-value"><span class="counter" data-target="2">0</span></div>
+                    <div class="number-label">Piscines</div>
+                </div>
+                <div class="number-item reveal">
+                    <div class="number-value"><span class="counter" data-target="1096">0</span> <span class="number-unit">m&sup2;</span></div>
+                    <div class="number-label">Jardins</div>
+                </div>
+                <div class="number-item reveal">
+                    <div class="number-value"><span class="counter" data-target="133">0</span> <span class="number-unit">m&sup2;</span></div>
+                    <div class="number-label">Terrasses</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES — STACKING CARDS -->
+    <section class="features" id="features">
+        <div class="features-header reveal">
+            <div class="label">Prestations</div>
+            <h2>L'excellence dans <em>chaque detail</em></h2>
+        </div>
+
+        <div class="stack-card" data-stack="0">
+            <div class="stack-card-img">
+                <img src="https://static.wixstatic.com/media/9902bb_e0d34dbe93284eef92290f1a79188f22~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,enc_avif,quality_auto/220822_Int_Apollo_Cam_02_Final.jpg" alt="Atrium interieur" loading="lazy">
+            </div>
+            <div class="stack-card-overlay"></div>
+            <div class="stack-card-content">
+                <div class="stack-card-num">01</div>
+                <h3>Quatre niveaux, un ascenseur <em>panoramique</em></h3>
+                <p>L'interieur est agence sur quatre niveaux relies par un ascenseur vitre. Un atrium spectaculaire sur trois niveaux integre un escalier flottant en metal perfore au laser, aux allures de dentelle.</p>
+            </div>
+        </div>
+
+        <div class="stack-card" data-stack="1">
+            <div class="stack-card-img">
+                <img src="https://static.wixstatic.com/media/9902bb_c09927977dc840adb0a737699045c9cb~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN-2_POV_05_03.jpg" alt="Espace bien-etre" loading="lazy">
+            </div>
+            <div class="stack-card-overlay"></div>
+            <div class="stack-card-content">
+                <div class="stack-card-num">02</div>
+                <h3>Spa, piscines et <em>bien-etre</em></h3>
+                <p>Piscine interieure avec hydromassage, piscine exterieure orientee sud face au lac. Sauna Starpool, hammam et espace fitness Technogym. Un sanctuaire prive au coeur de votre villa.</p>
+            </div>
+        </div>
+
+        <div class="stack-card" data-stack="2">
+            <div class="stack-card-img">
+                <img src="https://static.wixstatic.com/media/9902bb_7f578766dab347308c804abb2262b8d1~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN%200_POV_10-02.jpg" alt="Terrasse exterieure" loading="lazy">
+            </div>
+            <div class="stack-card-overlay"></div>
+            <div class="stack-card-content">
+                <div class="stack-card-num">03</div>
+                <h3>Vivre dehors comme <em>dedans</em></h3>
+                <p>Immense terrasse couverte, cuisine d'ete Roschultz, cheminee exterieure et salon en plein air. La piscine et sa terrasse privee offrent l'endroit ideal pour contempler le coucher de soleil sur le lac.</p>
+            </div>
+        </div>
+
+        <div class="stack-card" data-stack="3">
+            <div class="stack-card-img">
+                <img src="https://static.wixstatic.com/media/9902bb_4449a1dc98854b3a849fc6f1769e5b24~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,enc_avif,quality_auto/20-12-02_OMAR-POLIFORM-VILLA-22-1751-RID%20copie.jpg" alt="Interieur Poliform" loading="lazy">
+            </div>
+            <div class="stack-card-overlay"></div>
+            <div class="stack-card-content">
+                <div class="stack-card-num">04</div>
+                <h3>Solution <em>cle en main</em></h3>
+                <p>En collaboration avec Poliform, un designer d'interieur vous accompagne pour creer une elegance intemporelle. Domotique integrale, norme THPE, geothermie et garage 7 places avec plaque tournante.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="gallery" id="gallery">
+        <div class="gallery-header">
+            <div class="label reveal">Galerie</div>
+            <h2 class="reveal">Decouvrir <em>Apollo</em></h2>
+        </div>
+        <div class="gallery-track" id="galleryTrack">
+            <div class="gallery-item">
+                <img src="https://static.wixstatic.com/media/9902bb_e472ef3999ec462a921ad8ea244c5a39~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220901_Apollo_VPN%200_POV_03.jpg" alt="Vue exterieure Apollo" loading="lazy">
+                <div class="gallery-caption"><span>Vue exterieure</span></div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://static.wixstatic.com/media/9902bb_e0d34dbe93284eef92290f1a79188f22~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220822_Int_Apollo_Cam_02_Final.jpg" alt="Atrium interieur" loading="lazy">
+                <div class="gallery-caption"><span>Atrium interieur</span></div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://static.wixstatic.com/media/9902bb_7f578766dab347308c804abb2262b8d1~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN%200_POV_10-02.jpg" alt="Espace de vie exterieur" loading="lazy">
+                <div class="gallery-caption"><span>Espace de vie exterieur</span></div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://static.wixstatic.com/media/9902bb_e0e3b3ead3584e85b62371cbfa7adc72~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN%200_POV_06.jpg" alt="Salon avec vue lac" loading="lazy">
+                <div class="gallery-caption"><span>Salon panoramique</span></div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://static.wixstatic.com/media/9902bb_776e37e8860046aa8056f35d8d18bc80~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN-1_POV_02.jpg" alt="Piscine et terrasse" loading="lazy">
+                <div class="gallery-caption"><span>Piscine et terrasse</span></div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://static.wixstatic.com/media/9902bb_c09927977dc840adb0a737699045c9cb~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN-2_POV_05_03.jpg" alt="Niveau inferieur" loading="lazy">
+                <div class="gallery-caption"><span>Espace bien-etre</span></div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://static.wixstatic.com/media/9902bb_27c939cee72d418fbc9314dfad4c5d4f~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN%200_POV_08.jpg" alt="Vue d'ensemble" loading="lazy">
+                <div class="gallery-caption"><span>Vue d'ensemble</span></div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://static.wixstatic.com/media/9902bb_4449a1dc98854b3a849fc6f1769e5b24~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/20-12-02_OMAR-POLIFORM-VILLA-22-1751-RID%20copie.jpg" alt="Interieur Poliform" loading="lazy">
+                <div class="gallery-caption"><span>Amenagement Poliform</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SITUATION -->
+    <section class="situation" id="situation">
+        <div class="situation-inner">
+            <div class="situation-text reveal">
+                <div class="label">Situation</div>
+                <h2>Cologny, la commune la plus <em>prestigieuse</em> de Geneve</h2>
+                <p>Situee dans un cadre exceptionnel, sur les rives du lac Leman, Cologny est la commune la plus renommee du canton de Geneve. Une localite calme et paisible offrant de magnifiques panoramas sur le lac.</p>
+                <p>A proximite des meilleures ecoles internationales, du Golf Club de Geneve, du Yacht Club et de la Societe Nautique. Le Bain-Bleu Hammam & Spa vous propose des moments de detente au bord du lac.</p>
+            </div>
+            <div class="situation-image reveal">
+                <img src="https://static.wixstatic.com/media/9902bb_ad7e9cd5340349419aa2659c4cb270da~mv2.jpg/v1/fill/w_1000,h_700,al_c,q_85,enc_avif,quality_auto/PREN101_Perspective%201_retouche_2022_04_20_la.jpg" alt="Vue aerienne Cologny" loading="lazy">
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" id="contact">
+        <div class="label reveal">Disponible</div>
+        <h2 class="reveal">Demandez une <em>visite privee</em></h2>
+        <p class="sub reveal">Decouvrez la villa Apollo lors d'une visite exclusive. Notre equipe vous accueille sur rendez-vous.</p>
+        <a href="https://www.apollo-cologny.ch/fr/contact" class="cta-btn reveal" target="_blank" rel="noopener">Prendre rendez-vous</a>
+        <div class="cta-contact reveal">
+            <p>La Strada Properties, Geneva</p>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="brand">Apollo Cologny</div>
+        <div class="legal">La Strada Properties, Geneva. Les images ont une valeur informative et ne sont pas contractuelles.</div>
+    </footer>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // ===== LENIS SMOOTH SCROLL =====
+        const lenis = new Lenis({
+            duration: 1.4,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+        });
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Sync Lenis with GSAP ScrollTrigger
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+
+        // ===== CUSTOM CURSOR =====
+        const cursor = document.getElementById('cursor');
+        let cx = 0, cy = 0, tx = 0, ty = 0;
+        document.addEventListener('mousemove', (e) => { tx = e.clientX; ty = e.clientY; });
+        (function animCursor() {
+            cx += (tx - cx) * 0.15;
+            cy += (ty - cy) * 0.15;
+            cursor.style.left = cx + 'px';
+            cursor.style.top = cy + 'px';
+            requestAnimationFrame(animCursor);
+        })();
+        document.querySelectorAll('a, button, .gallery-item').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        // ===== NAV SCROLL =====
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('scrolled', window.scrollY > 80);
+        });
+
+        // ===== THREE.JS SCENE =====
+        const canvas = document.getElementById('three-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.2;
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfff5e0, 1.5);
+        dirLight.position.set(5, 8, 5);
+        scene.add(dirLight);
+
+        const dirLight2 = new THREE.DirectionalLight(0xc8d8ff, 0.5);
+        dirLight2.position.set(-5, 3, -5);
+        scene.add(dirLight2);
+
+        const rimLight = new THREE.DirectionalLight(0xC8A750, 0.3);
+        rimLight.position.set(0, 2, -8);
+        scene.add(rimLight);
+
+        // Load model
+        let model = null;
+        let modelLoaded = false;
+        const loader = new GLTFLoader();
+
+        loader.load('./modern_house.glb', (gltf) => {
+            model = gltf.scene;
+
+            // Center and scale model
+            const box = new THREE.Box3().setFromObject(model);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const scale = 4.7 / maxDim;
+            model.scale.setScalar(scale);
+            model.position.sub(center.multiplyScalar(scale));
+
+            scene.add(model);
+            modelLoaded = true;
+
+            // Position camera
+            camera.position.set(0, 1.5, 6);
+            camera.lookAt(0, 0, 0);
+
+            // Hide loader
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+                animateHeroEntrance();
+            }, 500);
+
+            // Setup scroll-driven animations
+            setupShowcaseAnimations();
+
+        }, (xhr) => {
+            // Progress
+        }, (error) => {
+            console.error('Error loading model:', error);
+            document.getElementById('loader').classList.add('hidden');
+            animateHeroEntrance();
+            // Hide canvas if model fails
+            canvas.style.display = 'none';
+        });
+
+        // Fallback if model takes too long
+        setTimeout(() => {
+            if (!modelLoaded) {
+                document.getElementById('loader').classList.add('hidden');
+                animateHeroEntrance();
+            }
+        }, 8000);
+
+        // Auto-rotation + render loop
+        let autoRotate = 0.0008;
+        let canvasOpacity = 1;
+        let showcaseActive = false;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (model && !showcaseActive) {
+                model.rotation.y += autoRotate;
+            }
+            canvas.style.opacity = canvasOpacity;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ===== HERO ENTRANCE =====
+        function animateHeroEntrance() {
+            const tl = gsap.timeline();
+            tl.to('#heroBadge', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' })
+              .to('#heroTitle', { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out' }, '-=0.6')
+              .to('#heroSubtitle', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, '-=0.6')
+              .to('#heroScroll', { opacity: 1, duration: 1, ease: 'power2.out' }, '-=0.3');
+        }
+
+        // ===== 3D SHOWCASE SCROLL ANIMATIONS =====
+        function setupShowcaseAnimations() {
+            const showcase = document.getElementById('showcase');
+
+            // Rotate model as user scrolls through showcase (delta-based = no jump)
+            let lastProg = 0;
+            ScrollTrigger.create({
+                trigger: showcase,
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 1,
+                onToggle: (self) => {
+                    showcaseActive = self.isActive;
+                    if (self.isActive) lastProg = self.progress;
+                },
+                onUpdate: (self) => {
+                    if (model) {
+                        const delta = (self.progress - lastProg) * Math.PI * 2;
+                        model.rotation.y += delta;
+                        lastProg = self.progress;
+                    }
+                }
+            });
+
+            // Text panels appear/disappear
+            // Setup annotation line dash
+            document.querySelectorAll('.annotation line').forEach(line => {
+                const len = 300;
+                line.style.strokeDasharray = len;
+                line.style.strokeDashoffset = len;
+            });
+            document.querySelectorAll('.annotation circle').forEach(c => {
+                c.style.opacity = '0';
+            });
+
+            // Text 1 + Anno 1: 10%-35%
+            gsap.fromTo('#showText1',
+                { opacity: 0, y: 40 },
+                { opacity: 1, y: 0, duration: 0.5,
+                  scrollTrigger: { trigger: showcase, start: '10% top', end: '25% top', scrub: 1 }
+                });
+            gsap.fromTo('#annoLine1',
+                { strokeDashoffset: 300 },
+                { strokeDashoffset: 0,
+                  scrollTrigger: { trigger: showcase, start: '12% top', end: '25% top', scrub: 1 }
+                });
+            gsap.fromTo('#anno1 circle',
+                { opacity: 0, scale: 0 },
+                { opacity: 1, scale: 1, transformOrigin: 'center',
+                  scrollTrigger: { trigger: showcase, start: '20% top', end: '25% top', scrub: 1 }
+                });
+            gsap.to('#showText1', { opacity: 0, y: -30,
+                  scrollTrigger: { trigger: showcase, start: '28% top', end: '35% top', scrub: 1 }
+                });
+            gsap.to('#anno1', { opacity: 0,
+                  scrollTrigger: { trigger: showcase, start: '28% top', end: '35% top', scrub: 1 }
+                });
+
+            // Text 2 + Anno 2: 35%-60%
+            gsap.fromTo('#showText2',
+                { opacity: 0, y: 40 },
+                { opacity: 1, y: 0,
+                  scrollTrigger: { trigger: showcase, start: '37% top', end: '50% top', scrub: 1 }
+                });
+            gsap.fromTo('#annoLine2',
+                { strokeDashoffset: 300 },
+                { strokeDashoffset: 0,
+                  scrollTrigger: { trigger: showcase, start: '39% top', end: '50% top', scrub: 1 }
+                });
+            gsap.fromTo('#anno2 circle',
+                { opacity: 0, scale: 0 },
+                { opacity: 1, scale: 1, transformOrigin: 'center',
+                  scrollTrigger: { trigger: showcase, start: '45% top', end: '50% top', scrub: 1 }
+                });
+            gsap.to('#showText2', { opacity: 0, y: -30,
+                  scrollTrigger: { trigger: showcase, start: '55% top', end: '62% top', scrub: 1 }
+                });
+            gsap.to('#anno2', { opacity: 0,
+                  scrollTrigger: { trigger: showcase, start: '55% top', end: '62% top', scrub: 1 }
+                });
+
+            // Text 3 + Anno 3: 62%-90%
+            gsap.fromTo('#showText3',
+                { opacity: 0, y: 40 },
+                { opacity: 1, y: 0,
+                  scrollTrigger: { trigger: showcase, start: '64% top', end: '77% top', scrub: 1 }
+                });
+            gsap.fromTo('#annoLine3',
+                { strokeDashoffset: 300 },
+                { strokeDashoffset: 0,
+                  scrollTrigger: { trigger: showcase, start: '66% top', end: '77% top', scrub: 1 }
+                });
+            gsap.fromTo('#anno3 circle',
+                { opacity: 0, scale: 0 },
+                { opacity: 1, scale: 1, transformOrigin: 'center',
+                  scrollTrigger: { trigger: showcase, start: '72% top', end: '77% top', scrub: 1 }
+                });
+            gsap.to('#showText3', { opacity: 0, y: -30,
+                  scrollTrigger: { trigger: showcase, start: '82% top', end: '90% top', scrub: 1 }
+                });
+            gsap.to('#anno3', { opacity: 0,
+                  scrollTrigger: { trigger: showcase, start: '82% top', end: '90% top', scrub: 1 }
+                });
+
+            // Fade out 3D canvas after showcase
+            ScrollTrigger.create({
+                trigger: '#vision',
+                start: 'top 80%',
+                end: 'top 20%',
+                scrub: 1,
+                onUpdate: (self) => {
+                    canvasOpacity = 1 - self.progress;
+                }
+            });
+        }
+
+        // ===== STACKING CARDS =====
+        const stackCards = gsap.utils.toArray('.stack-card');
+        stackCards.forEach((card, i) => {
+            const targetScale = 1 - (stackCards.length - i) * 0.05;
+            ScrollTrigger.create({
+                trigger: card,
+                start: 'top top',
+                end: 'bottom top',
+                pin: false,
+                scrub: true,
+                onUpdate: (self) => {
+                    const scale = gsap.utils.interpolate(1, targetScale, self.progress);
+                    card.style.transform = `scale(${scale})`;
+                }
+            });
+        });
+
+        // ===== SCROLL REVEAL ANIMATIONS =====
+        gsap.utils.toArray('.reveal').forEach(el => {
+            gsap.fromTo(el,
+                { opacity: 0, y: 30 },
+                { opacity: 1, y: 0, duration: 1, ease: 'power3.out',
+                  scrollTrigger: {
+                      trigger: el,
+                      start: 'top 85%',
+                      toggleActions: 'play none none none',
+                  }
+                });
+        });
+
+        // ===== PARALLAX IMAGE =====
+        gsap.to('#parallaxImg', {
+            y: '-15%',
+            scrollTrigger: {
+                trigger: '#parallaxDiv',
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1,
+            }
+        });
+
+        // ===== ANIMATED COUNTERS =====
+        document.querySelectorAll('.counter').forEach(counter => {
+            const target = parseInt(counter.dataset.target);
+            ScrollTrigger.create({
+                trigger: counter,
+                start: 'top 85%',
+                once: true,
+                onEnter: () => {
+                    let current = 0;
+                    const increment = target / 60;
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= target) {
+                            current = target;
+                            clearInterval(timer);
+                        }
+                        counter.textContent = Math.round(current).toLocaleString('fr-CH');
+                    }, 25);
+                }
+            });
+        });
+
+        // ===== HORIZONTAL GALLERY SCROLL =====
+        const galleryTrack = document.getElementById('galleryTrack');
+        if (galleryTrack) {
+            const totalScroll = galleryTrack.scrollWidth - window.innerWidth;
+            gsap.to(galleryTrack, {
+                x: -totalScroll,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: '.gallery',
+                    start: 'top top',
+                    end: () => '+=' + totalScroll,
+                    scrub: 1,
+                    pin: true,
+                    anticipatePin: 1,
+                }
+            });
+        }
+
+    </script>
+</body>
+</html>
