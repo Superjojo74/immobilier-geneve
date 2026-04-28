@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Apollo Cologny - Villa d'Exception</title>
-    <meta name="description" content="Villa Apollo, Cologny. Une villa contemporaine d'exception surplombant le lac Leman. 625 m2, 4 niveaux, piscine, spa. Permis en force.">
+    <meta name="description" content="Villa Apollo, Cologny. Une villa contemporaine d'exception surplombant le lac Léman. 625 m², 4 niveaux, piscine, spa. Permis en force.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,11 +33,22 @@
             --gold-dim: rgba(200, 167, 80, 0.3);
             --gray: #999999;
             --dark: #0a0a0a;
+            --card-overlay: rgba(0,0,0,0.75);
+            --text-backdrop: rgba(0,0,0,0.65);
             --heading: 'Playfair Display', Georgia, serif;
             --body: 'Plus Jakarta Sans', system-ui, sans-serif;
         }
 
-        html { background: var(--bg); }
+        body.light {
+            --bg: #f5f3ee;
+            --text: #1a1a1a;
+            --gray: #666666;
+            --dark: #eae7e0;
+            --card-overlay: rgba(255,255,255,0.7);
+            --text-backdrop: rgba(245,243,238,0.75);
+        }
+
+        html { background: var(--bg); transition: background 0.5s; }
 
         body {
             font-family: var(--body);
@@ -46,6 +57,7 @@
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
+            transition: background 0.5s, color 0.5s;
         }
 
         /* ===== LOADER ===== */
@@ -135,6 +147,11 @@
             -webkit-backdrop-filter: blur(20px);
             padding: 16px 48px;
         }
+        body.light .nav.scrolled {
+            background: rgba(245,243,238,0.9);
+        }
+        body.light .nav-links a { color: rgba(0,0,0,0.6); }
+        body.light .nav-links a:hover { color: var(--gold); }
         .nav-logo {
             font-family: var(--heading);
             font-size: 14px;
@@ -164,6 +181,27 @@
         }
         .nav-cta:hover { background: var(--gold); color: #000 !important; }
 
+        .theme-toggle {
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            background: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.3s, background 0.3s;
+            color: var(--text);
+        }
+        .theme-toggle:hover { border-color: var(--gold); }
+        .theme-toggle svg { width: 16px; height: 16px; transition: transform 0.3s; }
+        body.light .theme-toggle { border-color: rgba(0,0,0,0.15); }
+        body.light .theme-toggle:hover { border-color: var(--gold); }
+        .theme-toggle .icon-sun { display: none; }
+        body.light .theme-toggle .icon-moon { display: none; }
+        body.light .theme-toggle .icon-sun { display: block; }
+
         @media (max-width: 768px) {
             .nav { padding: 16px 20px; }
             .nav-links { display: none; }
@@ -175,14 +213,14 @@
             top: 0; left: 0;
             width: 100vw;
             height: 100vh;
-            z-index: 1;
+            z-index: 0;
             pointer-events: none;
+            will-change: opacity;
         }
 
         /* ===== HERO ===== */
         .hero {
             position: relative;
-            z-index: 2;
             height: 100vh;
             display: flex;
             flex-direction: column;
@@ -201,11 +239,12 @@
         }
         .hero-title {
             font-family: var(--heading);
-            font-size: clamp(60px, 15vw, 200px);
+            font-size: clamp(84px, 20vw, 280px);
             font-weight: 400;
             line-height: 0.9;
             letter-spacing: -0.02em;
             opacity: 0;
+            color: var(--text);
         }
         .hero-title em {
             font-style: italic;
@@ -253,7 +292,7 @@
         .showcase {
             position: relative;
             z-index: 2;
-            height: 400vh;
+            height: 700vh;
         }
         .showcase-content {
             position: sticky;
@@ -269,6 +308,15 @@
             max-width: 440px;
             opacity: 0;
             transform: translateY(40px);
+            padding: 32px 36px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 12px;
+            border: 1px solid rgba(200,167,80,0.1);
+        }
+        body.light .showcase-text {
+            background: rgba(245,243,238,0.75);
         }
         .showcase-text.left { left: 8vw; }
         .showcase-text.right { right: 8vw; }
@@ -338,6 +386,10 @@
         .anno-3 { top: 62%; left: 38%; width: 16vw; height: 1px; }
 
         @media (max-width: 768px) {
+            .hero {
+                justify-content: flex-start;
+                padding-top: 120px;
+            }
             .showcase-text { max-width: 80vw; }
             .showcase-text.left, .showcase-text.right { left: 10vw; right: auto; }
             .annotation { display: none; }
@@ -350,6 +402,7 @@
             background: var(--bg);
             padding: 200px 0;
             text-align: center;
+            transition: background 0.5s;
         }
         .vision-inner {
             max-width: 1100px;
@@ -424,6 +477,7 @@
             z-index: 3;
             background: var(--bg);
             padding: 160px 0;
+            transition: background 0.5s;
         }
         .numbers-inner {
             max-width: 1200px;
@@ -478,6 +532,7 @@
             z-index: 3;
             background: var(--bg);
             padding: 5vh 0 50vh;
+            transition: background 0.5s;
         }
         .features-header {
             text-align: center;
@@ -523,7 +578,13 @@
             position: absolute;
             inset: 0;
             background: linear-gradient(to right, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1) 100%);
+            transition: background 0.5s;
         }
+        body.light .stack-card-overlay {
+            background: linear-gradient(to right, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0.1) 100%);
+        }
+        body.light .stack-card-content h3 { color: #1a1a1a; }
+        body.light .stack-card-content p { color: #444; }
         .stack-card-content {
             position: relative;
             z-index: 2;
@@ -802,16 +863,20 @@
             <a href="#features">Prestations</a>
             <a href="#gallery">Galerie</a>
             <a href="#contact" class="nav-cta">Contact</a>
+            <button class="theme-toggle" id="themeToggle" aria-label="Changer de thème">
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </button>
         </div>
     </nav>
 
     <!-- HERO -->
     <section class="hero" id="hero">
-        <div class="hero-badge" id="heroBadge">Permis en force - Cologny, Geneve</div>
+        <div class="hero-badge" id="heroBadge">Permis en force - Genève</div>
         <h1 class="hero-title" id="heroTitle">Apollo</h1>
         <p class="hero-subtitle" id="heroSubtitle">Cologny</p>
         <div class="hero-scroll" id="heroScroll">
-            <span class="hero-scroll-text">Decouvrir</span>
+            <span class="hero-scroll-text">Découvrir</span>
             <div class="hero-scroll-line"></div>
         </div>
     </section>
@@ -822,8 +887,8 @@
             <div class="showcase-text left" id="showText1">
                 <div class="label">Architecture</div>
                 <h3>Une typologie paradigmatique</h3>
-                <p>L'architecture de la villa Apollo n'est pas limitee dans son evolution et reste constamment ouverte a la recherche. Le champ d'experimentation englobe l'utilisation des materiaux et celle de l'espace lui-meme.</p>
-                <a href="https://www.apollo-cologny.ch/fr/_files/ugd/9902bb_23d18c391bee47dabb6b194a121ac5d3.pdf" class="showcase-cta" target="_blank" rel="noopener">Telecharger la brochure</a>
+                <p>L'architecture de la villa Apollo n'est pas limitée dans son évolution et reste constamment ouverte à la recherche. Le champ d'expérimentation englobe l'utilisation des matériaux et celle de l'espace lui-même.</p>
+                <a href="https://www.apollo-cologny.ch/fr/_files/ugd/9902bb_23d18c391bee47dabb6b194a121ac5d3.pdf" class="showcase-cta" target="_blank" rel="noopener">Télécharger la brochure</a>
             </div>
             <!-- Annotation line 1: text -> roof structure -->
             <div class="annotation anno-1" id="anno1">
@@ -836,8 +901,8 @@
 
             <div class="showcase-text right" id="showText2">
                 <div class="label">Panorama</div>
-                <h3>Vue imprenable sur le lac Leman</h3>
-                <p>Perchee sur une colline surplombant le lac, la villa exploite au maximum la lumiere naturelle en l'amenant au coeur de la structure par les moyens les plus insolites et innovants.</p>
+                <h3>Vue imprenable sur le lac Léman</h3>
+                <p>Perchée sur une colline surplombant le lac, la villa exploite au maximum la lumière naturelle en l'amenant au cœur de la structure par les moyens les plus insolites et innovants.</p>
                 <a href="https://www.apollo-cologny.ch/fr/contact" class="showcase-cta" target="_blank" rel="noopener">Contacter le constructeur</a>
             </div>
             <!-- Annotation line 2: text -> glass facade -->
@@ -852,8 +917,8 @@
             <div class="showcase-text left" id="showText3">
                 <div class="label">Innovation</div>
                 <h3>625 m&sup2; d'excellence</h3>
-                <p>Quatre niveaux relies par un ascenseur vitre, des doubles hauteurs spectaculaires, et une facade en beton apparent au pigment blanc neige qui resistera a l'epreuve du temps.</p>
-                <a href="https://www.apollo-cologny.ch/fr/_files/ugd/9902bb_23d18c391bee47dabb6b194a121ac5d3.pdf" class="showcase-cta" target="_blank" rel="noopener">Telecharger la brochure</a>
+                <p>Quatre niveaux reliés par un ascenseur vitré, des doubles hauteurs spectaculaires, et une façade en béton apparent au pigment blanc neige qui résistera à l'épreuve du temps.</p>
+                <a href="https://www.apollo-cologny.ch/fr/_files/ugd/9902bb_23d18c391bee47dabb6b194a121ac5d3.pdf" class="showcase-cta" target="_blank" rel="noopener">Télécharger la brochure</a>
             </div>
             <!-- Annotation line 3: text -> pool/lower level -->
             <div class="annotation anno-3" id="anno3">
@@ -870,19 +935,19 @@
     <section class="vision" id="vision">
         <div class="vision-inner">
             <div class="vision-label reveal">La vision</div>
-            <h2 class="vision-title reveal">Un Cadre de Vie <em>Unique</em></h2>
-            <p class="vision-text reveal">La villa Apollo associe des espaces de vie traditionnels et un amenagement de type loft adapte a la vie de famille moderne. L'interieur est agence sur quatre niveaux, relies entre eux par un ascenseur vitre. Une facade de verre continue de 3,5 m de hauteur permet d'admirer le paysage depuis tous les espaces principaux.</p>
+            <h2 class="vision-title" id="visionTitle" style="opacity:0;">Un Cadre de Vie <em>Unique</em></h2>
+            <p class="vision-text reveal">La villa Apollo associe des espaces de vie traditionnels et un aménagement de type loft adapté à la vie de famille moderne. L'intérieur est agencé sur quatre niveaux, reliés entre eux par un ascenseur vitré. Une façade de verre continue de 3,5 m de hauteur permet d'admirer le paysage depuis tous les espaces principaux.</p>
             <a href="https://www.apollo-cologny.ch/fr/contact" class="cta-btn reveal" target="_blank" rel="noopener" style="margin-top:48px;">Demander une visite</a>
         </div>
     </section>
 
     <!-- PARALLAX DIVIDER -->
     <div class="parallax-divider" id="parallaxDiv">
-        <img src="https://static.wixstatic.com/media/9902bb_e472ef3999ec462a921ad8ea244c5a39~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,usm_0.33_1.00_0.00,enc_avif,quality_auto/220901_Apollo_VPN%200_POV_03.jpg" alt="Villa Apollo - Vue exterieure" id="parallaxImg" loading="lazy">
+        <img src="https://static.wixstatic.com/media/9902bb_e472ef3999ec462a921ad8ea244c5a39~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,usm_0.33_1.00_0.00,enc_avif,quality_auto/220901_Apollo_VPN%200_POV_03.jpg" alt="Villa Apollo - Vue extérieure" id="parallaxImg" loading="lazy">
         <div class="overlay"></div>
         <div class="caption">
             <h3>Villa Apollo</h3>
-            <p>Cologny, Geneve</p>
+            <p>Cologny, Genève</p>
         </div>
     </div>
 
@@ -905,7 +970,7 @@
                 </div>
                 <div class="number-item reveal">
                     <div class="number-value"><span class="counter" data-target="12">0</span></div>
-                    <div class="number-label">Pieces</div>
+                    <div class="number-label">Pièces</div>
                 </div>
                 <div class="number-item reveal">
                     <div class="number-value"><span class="counter" data-target="7">0</span></div>
@@ -931,54 +996,54 @@
     <section class="features" id="features">
         <div class="features-header reveal">
             <div class="label">Prestations</div>
-            <h2>L'excellence dans <em>chaque detail</em></h2>
+            <h2>L'excellence dans <em>chaque détail</em></h2>
         </div>
 
         <div class="stack-card" data-stack="0">
             <div class="stack-card-img">
-                <img src="https://static.wixstatic.com/media/9902bb_e0d34dbe93284eef92290f1a79188f22~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,enc_avif,quality_auto/220822_Int_Apollo_Cam_02_Final.jpg" alt="Atrium interieur" loading="lazy">
+                <img src="https://static.wixstatic.com/media/9902bb_e0d34dbe93284eef92290f1a79188f22~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,enc_avif,quality_auto/220822_Int_Apollo_Cam_02_Final.jpg" alt="Atrium intérieur" loading="lazy">
             </div>
             <div class="stack-card-overlay"></div>
             <div class="stack-card-content">
                 <div class="stack-card-num">01</div>
                 <h3>Quatre niveaux, un ascenseur <em>panoramique</em></h3>
-                <p>L'interieur est agence sur quatre niveaux relies par un ascenseur vitre. Un atrium spectaculaire sur trois niveaux integre un escalier flottant en metal perfore au laser, aux allures de dentelle.</p>
+                <p>L'intérieur est agencé sur quatre niveaux reliés par un ascenseur vitré. Un atrium spectaculaire sur trois niveaux intègre un escalier flottant en métal perforé au laser, aux allures de dentelle.</p>
             </div>
         </div>
 
         <div class="stack-card" data-stack="1">
             <div class="stack-card-img">
-                <img src="https://static.wixstatic.com/media/9902bb_c09927977dc840adb0a737699045c9cb~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN-2_POV_05_03.jpg" alt="Espace bien-etre" loading="lazy">
+                <img src="https://static.wixstatic.com/media/9902bb_c09927977dc840adb0a737699045c9cb~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN-2_POV_05_03.jpg" alt="Espace bien-être" loading="lazy">
             </div>
             <div class="stack-card-overlay"></div>
             <div class="stack-card-content">
                 <div class="stack-card-num">02</div>
-                <h3>Spa, piscines et <em>bien-etre</em></h3>
-                <p>Piscine interieure avec hydromassage, piscine exterieure orientee sud face au lac. Sauna Starpool, hammam et espace fitness Technogym. Un sanctuaire prive au coeur de votre villa.</p>
+                <h3>Spa, piscines et <em>bien-être</em></h3>
+                <p>Piscine intérieure avec hydromassage, piscine extérieure orientée sud face au lac. Sauna Starpool, hammam et espace fitness Technogym. Un sanctuaire privé au cœur de votre villa.</p>
             </div>
         </div>
 
         <div class="stack-card" data-stack="2">
             <div class="stack-card-img">
-                <img src="https://static.wixstatic.com/media/9902bb_7f578766dab347308c804abb2262b8d1~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN%200_POV_10-02.jpg" alt="Terrasse exterieure" loading="lazy">
+                <img src="https://static.wixstatic.com/media/9902bb_7f578766dab347308c804abb2262b8d1~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN%200_POV_10-02.jpg" alt="Terrasse extérieure" loading="lazy">
             </div>
             <div class="stack-card-overlay"></div>
             <div class="stack-card-content">
                 <div class="stack-card-num">03</div>
                 <h3>Vivre dehors comme <em>dedans</em></h3>
-                <p>Immense terrasse couverte, cuisine d'ete Roschultz, cheminee exterieure et salon en plein air. La piscine et sa terrasse privee offrent l'endroit ideal pour contempler le coucher de soleil sur le lac.</p>
+                <p>Immense terrasse couverte, cuisine d'été Roschultz, cheminée extérieure et salon en plein air. La piscine et sa terrasse privée offrent l'endroit idéal pour contempler le coucher de soleil sur le lac.</p>
             </div>
         </div>
 
         <div class="stack-card" data-stack="3">
             <div class="stack-card-img">
-                <img src="https://static.wixstatic.com/media/9902bb_4449a1dc98854b3a849fc6f1769e5b24~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,enc_avif,quality_auto/20-12-02_OMAR-POLIFORM-VILLA-22-1751-RID%20copie.jpg" alt="Interieur Poliform" loading="lazy">
+                <img src="https://static.wixstatic.com/media/9902bb_4449a1dc98854b3a849fc6f1769e5b24~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,enc_avif,quality_auto/20-12-02_OMAR-POLIFORM-VILLA-22-1751-RID%20copie.jpg" alt="Intérieur Poliform" loading="lazy">
             </div>
             <div class="stack-card-overlay"></div>
             <div class="stack-card-content">
                 <div class="stack-card-num">04</div>
-                <h3>Solution <em>cle en main</em></h3>
-                <p>En collaboration avec Poliform, un designer d'interieur vous accompagne pour creer une elegance intemporelle. Domotique integrale, norme THPE, geothermie et garage 7 places avec plaque tournante.</p>
+                <h3>Solution <em>clé en main</em></h3>
+                <p>En collaboration avec Poliform, un designer d'intérieur vous accompagne pour créer une élégance intemporelle. Domotique intégrale, norme THPE, géothermie et garage 7 places avec plaque tournante.</p>
             </div>
         </div>
     </section>
@@ -987,20 +1052,20 @@
     <section class="gallery" id="gallery">
         <div class="gallery-header">
             <div class="label reveal">Galerie</div>
-            <h2 class="reveal">Decouvrir <em>Apollo</em></h2>
+            <h2 class="reveal">Découvrir <em>Apollo</em></h2>
         </div>
         <div class="gallery-track" id="galleryTrack">
             <div class="gallery-item">
-                <img src="https://static.wixstatic.com/media/9902bb_e472ef3999ec462a921ad8ea244c5a39~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220901_Apollo_VPN%200_POV_03.jpg" alt="Vue exterieure Apollo" loading="lazy">
-                <div class="gallery-caption"><span>Vue exterieure</span></div>
+                <img src="https://static.wixstatic.com/media/9902bb_e472ef3999ec462a921ad8ea244c5a39~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220901_Apollo_VPN%200_POV_03.jpg" alt="Vue extérieure Apollo" loading="lazy">
+                <div class="gallery-caption"><span>Vue extérieure</span></div>
             </div>
             <div class="gallery-item">
-                <img src="https://static.wixstatic.com/media/9902bb_e0d34dbe93284eef92290f1a79188f22~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220822_Int_Apollo_Cam_02_Final.jpg" alt="Atrium interieur" loading="lazy">
-                <div class="gallery-caption"><span>Atrium interieur</span></div>
+                <img src="https://static.wixstatic.com/media/9902bb_e0d34dbe93284eef92290f1a79188f22~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220822_Int_Apollo_Cam_02_Final.jpg" alt="Atrium intérieur" loading="lazy">
+                <div class="gallery-caption"><span>Atrium intérieur</span></div>
             </div>
             <div class="gallery-item">
-                <img src="https://static.wixstatic.com/media/9902bb_7f578766dab347308c804abb2262b8d1~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN%200_POV_10-02.jpg" alt="Espace de vie exterieur" loading="lazy">
-                <div class="gallery-caption"><span>Espace de vie exterieur</span></div>
+                <img src="https://static.wixstatic.com/media/9902bb_7f578766dab347308c804abb2262b8d1~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN%200_POV_10-02.jpg" alt="Espace de vie extérieur" loading="lazy">
+                <div class="gallery-caption"><span>Espace de vie extérieur</span></div>
             </div>
             <div class="gallery-item">
                 <img src="https://static.wixstatic.com/media/9902bb_e0e3b3ead3584e85b62371cbfa7adc72~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN%200_POV_06.jpg" alt="Salon avec vue lac" loading="lazy">
@@ -1011,16 +1076,16 @@
                 <div class="gallery-caption"><span>Piscine et terrasse</span></div>
             </div>
             <div class="gallery-item">
-                <img src="https://static.wixstatic.com/media/9902bb_c09927977dc840adb0a737699045c9cb~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN-2_POV_05_03.jpg" alt="Niveau inferieur" loading="lazy">
-                <div class="gallery-caption"><span>Espace bien-etre</span></div>
+                <img src="https://static.wixstatic.com/media/9902bb_c09927977dc840adb0a737699045c9cb~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN-2_POV_05_03.jpg" alt="Niveau inférieur" loading="lazy">
+                <div class="gallery-caption"><span>Espace bien-être</span></div>
             </div>
             <div class="gallery-item">
                 <img src="https://static.wixstatic.com/media/9902bb_27c939cee72d418fbc9314dfad4c5d4f~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/220820_Apollo_VPN%200_POV_08.jpg" alt="Vue d'ensemble" loading="lazy">
                 <div class="gallery-caption"><span>Vue d'ensemble</span></div>
             </div>
             <div class="gallery-item">
-                <img src="https://static.wixstatic.com/media/9902bb_4449a1dc98854b3a849fc6f1769e5b24~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/20-12-02_OMAR-POLIFORM-VILLA-22-1751-RID%20copie.jpg" alt="Interieur Poliform" loading="lazy">
-                <div class="gallery-caption"><span>Amenagement Poliform</span></div>
+                <img src="https://static.wixstatic.com/media/9902bb_4449a1dc98854b3a849fc6f1769e5b24~mv2.jpg/v1/fill/w_1200,h_675,al_c,q_85,enc_avif,quality_auto/20-12-02_OMAR-POLIFORM-VILLA-22-1751-RID%20copie.jpg" alt="Intérieur Poliform" loading="lazy">
+                <div class="gallery-caption"><span>Aménagement Poliform</span></div>
             </div>
         </div>
     </section>
@@ -1030,12 +1095,12 @@
         <div class="situation-inner">
             <div class="situation-text reveal">
                 <div class="label">Situation</div>
-                <h2>Cologny, la commune la plus <em>prestigieuse</em> de Geneve</h2>
-                <p>Situee dans un cadre exceptionnel, sur les rives du lac Leman, Cologny est la commune la plus renommee du canton de Geneve. Une localite calme et paisible offrant de magnifiques panoramas sur le lac.</p>
-                <p>A proximite des meilleures ecoles internationales, du Golf Club de Geneve, du Yacht Club et de la Societe Nautique. Le Bain-Bleu Hammam & Spa vous propose des moments de detente au bord du lac.</p>
+                <h2>Cologny, la commune la plus <em>prestigieuse</em> de Genève</h2>
+                <p>Située dans un cadre exceptionnel, sur les rives du lac Léman, Cologny est la commune la plus renommée du canton de Genève. Une localité calme et paisible offrant de magnifiques panoramas sur le lac.</p>
+                <p>À proximité des meilleures écoles internationales, du Golf Club de Genève, du Yacht Club et de la Société Nautique. Le Bain-Bleu Hammam & Spa vous propose des moments de détente au bord du lac.</p>
             </div>
             <div class="situation-image reveal">
-                <img src="https://static.wixstatic.com/media/9902bb_ad7e9cd5340349419aa2659c4cb270da~mv2.jpg/v1/fill/w_1000,h_700,al_c,q_85,enc_avif,quality_auto/PREN101_Perspective%201_retouche_2022_04_20_la.jpg" alt="Vue aerienne Cologny" loading="lazy">
+                <img src="https://static.wixstatic.com/media/9902bb_ad7e9cd5340349419aa2659c4cb270da~mv2.jpg/v1/fill/w_1000,h_700,al_c,q_85,enc_avif,quality_auto/PREN101_Perspective%201_retouche_2022_04_20_la.jpg" alt="Vue aérienne Cologny" loading="lazy">
             </div>
         </div>
     </section>
@@ -1043,8 +1108,8 @@
     <!-- CTA -->
     <section class="cta-section" id="contact">
         <div class="label reveal">Disponible</div>
-        <h2 class="reveal">Demandez une <em>visite privee</em></h2>
-        <p class="sub reveal">Decouvrez la villa Apollo lors d'une visite exclusive. Notre equipe vous accueille sur rendez-vous.</p>
+        <h2 class="reveal">Demandez une <em>visite privée</em></h2>
+        <p class="sub reveal">Découvrez la villa Apollo lors d'une visite exclusive. Notre équipe vous accueille sur rendez-vous.</p>
         <a href="https://www.apollo-cologny.ch/fr/contact" class="cta-btn reveal" target="_blank" rel="noopener">Prendre rendez-vous</a>
         <div class="cta-contact reveal">
             <p>La Strada Properties, Geneva</p>
@@ -1079,6 +1144,20 @@
         lenis.on('scroll', ScrollTrigger.update);
         gsap.ticker.add((time) => lenis.raf(time * 1000));
         gsap.ticker.lagSmoothing(0);
+
+        // ===== THEME TOGGLE =====
+        let isLight = false;
+        const themeBtn = document.getElementById('themeToggle');
+        themeBtn.addEventListener('click', () => {
+            isLight = !isLight;
+            document.body.classList.toggle('light', isLight);
+            // Update Three.js scene background
+            if (isLight) {
+                scene.background = new THREE.Color(0xf5f3ee);
+            } else {
+                scene.background = null;
+            }
+        });
 
         // ===== CUSTOM CURSOR =====
         const cursor = document.getElementById('cursor');
@@ -1141,7 +1220,7 @@
             const center = box.getCenter(new THREE.Vector3());
             const size = box.getSize(new THREE.Vector3());
             const maxDim = Math.max(size.x, size.y, size.z);
-            const scale = 4.7 / maxDim;
+            const scale = 6.35 / maxDim;
             model.scale.setScalar(scale);
             model.position.sub(center.multiplyScalar(scale));
 
@@ -1182,6 +1261,7 @@
         // Auto-rotation + render loop
         let autoRotate = 0.0008;
         let canvasOpacity = 1;
+        let lastCanvasOpacity = 1;
         let showcaseActive = false;
 
         function animate() {
@@ -1189,7 +1269,10 @@
             if (model && !showcaseActive) {
                 model.rotation.y += autoRotate;
             }
-            canvas.style.opacity = canvasOpacity;
+            if (canvasOpacity !== lastCanvasOpacity) {
+                canvas.style.opacity = canvasOpacity;
+                lastCanvasOpacity = canvasOpacity;
+            }
             renderer.render(scene, camera);
         }
         animate();
@@ -1245,74 +1328,35 @@
                 c.style.opacity = '0';
             });
 
-            // Text 1 + Anno 1: 10%-35%
-            gsap.fromTo('#showText1',
-                { opacity: 0, y: 40 },
-                { opacity: 1, y: 0, duration: 0.5,
-                  scrollTrigger: { trigger: showcase, start: '10% top', end: '25% top', scrub: 1 }
-                });
-            gsap.fromTo('#annoLine1',
-                { strokeDashoffset: 300 },
-                { strokeDashoffset: 0,
-                  scrollTrigger: { trigger: showcase, start: '12% top', end: '25% top', scrub: 1 }
-                });
-            gsap.fromTo('#anno1 circle',
-                { opacity: 0, scale: 0 },
-                { opacity: 1, scale: 1, transformOrigin: 'center',
-                  scrollTrigger: { trigger: showcase, start: '20% top', end: '25% top', scrub: 1 }
-                });
-            gsap.to('#showText1', { opacity: 0, y: -30,
-                  scrollTrigger: { trigger: showcase, start: '28% top', end: '35% top', scrub: 1 }
-                });
-            gsap.to('#anno1', { opacity: 0,
-                  scrollTrigger: { trigger: showcase, start: '28% top', end: '35% top', scrub: 1 }
-                });
+            // Text 1 + Anno 1 — full timeline: fade in then fade out
+            const tl1 = gsap.timeline({
+                scrollTrigger: { trigger: showcase, start: '8% top', end: '38% top', scrub: 2 }
+            });
+            tl1.fromTo('#showText1', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4 })
+               .fromTo('#annoLine1', { strokeDashoffset: 300 }, { strokeDashoffset: 0, duration: 0.3 }, 0.1)
+               .fromTo('#anno1 circle', { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, transformOrigin: 'center', duration: 0.2 }, 0.3)
+               .to('#showText1', { opacity: 0, y: -30, duration: 0.4, ease: 'power1.in' }, 0.6)
+               .to('#anno1', { opacity: 0, duration: 0.3, ease: 'power1.in' }, 0.6);
 
-            // Text 2 + Anno 2: 35%-60%
-            gsap.fromTo('#showText2',
-                { opacity: 0, y: 40 },
-                { opacity: 1, y: 0,
-                  scrollTrigger: { trigger: showcase, start: '37% top', end: '50% top', scrub: 1 }
-                });
-            gsap.fromTo('#annoLine2',
-                { strokeDashoffset: 300 },
-                { strokeDashoffset: 0,
-                  scrollTrigger: { trigger: showcase, start: '39% top', end: '50% top', scrub: 1 }
-                });
-            gsap.fromTo('#anno2 circle',
-                { opacity: 0, scale: 0 },
-                { opacity: 1, scale: 1, transformOrigin: 'center',
-                  scrollTrigger: { trigger: showcase, start: '45% top', end: '50% top', scrub: 1 }
-                });
-            gsap.to('#showText2', { opacity: 0, y: -30,
-                  scrollTrigger: { trigger: showcase, start: '55% top', end: '62% top', scrub: 1 }
-                });
-            gsap.to('#anno2', { opacity: 0,
-                  scrollTrigger: { trigger: showcase, start: '55% top', end: '62% top', scrub: 1 }
-                });
+            // Text 2 + Anno 2
+            const tl2 = gsap.timeline({
+                scrollTrigger: { trigger: showcase, start: '36% top', end: '65% top', scrub: 2 }
+            });
+            tl2.fromTo('#showText2', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4 })
+               .fromTo('#annoLine2', { strokeDashoffset: 300 }, { strokeDashoffset: 0, duration: 0.3 }, 0.1)
+               .fromTo('#anno2 circle', { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, transformOrigin: 'center', duration: 0.2 }, 0.3)
+               .to('#showText2', { opacity: 0, y: -30, duration: 0.4, ease: 'power1.in' }, 0.6)
+               .to('#anno2', { opacity: 0, duration: 0.3, ease: 'power1.in' }, 0.6);
 
-            // Text 3 + Anno 3: 62%-90%
-            gsap.fromTo('#showText3',
-                { opacity: 0, y: 40 },
-                { opacity: 1, y: 0,
-                  scrollTrigger: { trigger: showcase, start: '64% top', end: '77% top', scrub: 1 }
-                });
-            gsap.fromTo('#annoLine3',
-                { strokeDashoffset: 300 },
-                { strokeDashoffset: 0,
-                  scrollTrigger: { trigger: showcase, start: '66% top', end: '77% top', scrub: 1 }
-                });
-            gsap.fromTo('#anno3 circle',
-                { opacity: 0, scale: 0 },
-                { opacity: 1, scale: 1, transformOrigin: 'center',
-                  scrollTrigger: { trigger: showcase, start: '72% top', end: '77% top', scrub: 1 }
-                });
-            gsap.to('#showText3', { opacity: 0, y: -30,
-                  scrollTrigger: { trigger: showcase, start: '82% top', end: '90% top', scrub: 1 }
-                });
-            gsap.to('#anno3', { opacity: 0,
-                  scrollTrigger: { trigger: showcase, start: '82% top', end: '90% top', scrub: 1 }
-                });
+            // Text 3 + Anno 3
+            const tl3 = gsap.timeline({
+                scrollTrigger: { trigger: showcase, start: '63% top', end: '93% top', scrub: 2 }
+            });
+            tl3.fromTo('#showText3', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4 })
+               .fromTo('#annoLine3', { strokeDashoffset: 300 }, { strokeDashoffset: 0, duration: 0.3 }, 0.1)
+               .fromTo('#anno3 circle', { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, transformOrigin: 'center', duration: 0.2 }, 0.3)
+               .to('#showText3', { opacity: 0, y: -30, duration: 0.4, ease: 'power1.in' }, 0.6)
+               .to('#anno3', { opacity: 0, duration: 0.3, ease: 'power1.in' }, 0.6);
 
             // Fade out 3D canvas after showcase
             ScrollTrigger.create({
@@ -1341,6 +1385,16 @@
                     card.style.transform = `scale(${scale})`;
                 }
             });
+        });
+
+        // ===== VISION TITLE — same fade-in as hero =====
+        ScrollTrigger.create({
+            trigger: '#visionTitle',
+            start: 'top 80%',
+            once: true,
+            onEnter: () => {
+                gsap.to('#visionTitle', { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out' });
+            }
         });
 
         // ===== SCROLL REVEAL ANIMATIONS =====
